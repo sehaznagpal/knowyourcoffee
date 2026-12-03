@@ -2,3 +2,7 @@ node_modules
 dist
 .diff
 .DS_Store
+.env*
+!.env.example
+.vercel
+.claude/
