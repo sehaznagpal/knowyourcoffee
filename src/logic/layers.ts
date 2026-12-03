@@ -15,7 +15,7 @@ export function bands(layers: Layer[], capacity: number, g: Geom): Band[] {
   let used = 0;
   return ordered.map((l, i) => {
     const bh = (l.parts / capacity) * h;
-    const by = y + h - (used + l.parts) / capacity * h;
+    const by = y + h - ((used + l.parts) / capacity) * h;
     used += l.parts;
     return { ing: l.ing, parts: l.parts, y: by, h: bh, top: i === ordered.length - 1 };
   });

@@ -13,13 +13,20 @@ import { inBag } from './Bag';
 import { FLOOR_Y } from './layout';
 
 export const COUNTER_TOP = 590;
-const GLASS_W = 219, GLASS_H = 306;
-const SHELF_X = 300, PITCH = 118; // the shelf is centred on the screen: its 712 px board runs from 284 to 996
+const GLASS_W = 219,
+  GLASS_H = 306;
+const SHELF_X = 300,
+  PITCH = 118; // the shelf is centred on the screen: its 712 px board runs from 284 to 996
 const ROW_TOP = [50, 160];
-const INK = '#1e1e1e', PAPER = '#f7f5f1';
+const INK = '#1e1e1e',
+  PAPER = '#f7f5f1';
 
 type Mode = 'mix' | 'seen' | 'learn';
-const MODES: { id: Mode; label: string }[] = [{ id: 'mix', label: 'mix' }, { id: 'seen', label: "what i've seen" }, { id: 'learn', label: 'still to learn' }];
+const MODES: { id: Mode; label: string }[] = [
+  { id: 'mix', label: 'mix' },
+  { id: 'seen', label: "what i've seen" },
+  { id: 'learn', label: 'still to learn' },
+];
 
 const ROW1: Ingredient[] = [...SHELF[0].items, ...SHELF[1].items, ...SHELF[3].items]; // coffee, water, sweet
 const ROW2: Ingredient[] = SHELF[2].items; // dairy
@@ -33,15 +40,60 @@ const SIGNS = [
 ];
 
 function JarArt({ ing }: { ing: Ingredient }) {
-  const content = ing === 'ice' ? [[14, 36], [82, 36], [86, 70], [82, 76], [14, 76], [10, 70]] : [[12, 30], [84, 30], [88, 70], [84, 76], [12, 76], [8, 70]];
+  const content =
+    ing === 'ice'
+      ? [
+          [14, 36],
+          [82, 36],
+          [86, 70],
+          [82, 76],
+          [14, 76],
+          [10, 70],
+        ]
+      : [
+          [12, 30],
+          [84, 30],
+          [88, 70],
+          [84, 76],
+          [12, 76],
+          [8, 70],
+        ];
   return (
     <Art
       width={96}
       height={80}
       shapes={[
-        { d: closed([[8, 10], [88, 10], [92, 70], [86, 78], [10, 78], [4, 70]], 90 + ing.length, 16), fill: PAPER, w: 4 },
+        {
+          d: closed(
+            [
+              [8, 10],
+              [88, 10],
+              [92, 70],
+              [86, 78],
+              [10, 78],
+              [4, 70],
+            ],
+            90 + ing.length,
+            16,
+          ),
+          fill: PAPER,
+          w: 4,
+        },
         { d: closed(content as [number, number][], 120 + ing.length, 16), fill: COLOR[ing], stroke: INK, w: ing === 'ice' ? 3 : 0 },
-        { d: closed([[20, 0], [76, 0], [76, 12], [20, 12]], 150 + ing.length, 20), fill: INK, w: 4 },
+        {
+          d: closed(
+            [
+              [20, 0],
+              [76, 0],
+              [76, 12],
+              [20, 12],
+            ],
+            150 + ing.length,
+            20,
+          ),
+          fill: INK,
+          w: 4,
+        },
       ]}
     />
   );
@@ -80,7 +132,10 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
     deck.current = new Deck(Math.random, pool);
     const empty = pool !== undefined && pool.length === 0;
     setDrink(empty ? null : deck.current.next());
-    setPours([]); setResult(null); setHint(0); setPour(null);
+    setPours([]);
+    setResult(null);
+    setHint(0);
+    setPour(null);
     onMood('order');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool]);
@@ -88,7 +143,12 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
   const full = pours.length >= CAPACITY;
   const counts = useMemo(() => countsOf(pours), [pours]);
   const mine = displayLayers(pours, !!drink?.orderMatters);
-  const answer = drink ? displayLayers(drink.layers.flatMap((l) => Array<Ingredient>(l.parts).fill(l.ing)), !!drink.orderMatters) : [];
+  const answer = drink
+    ? displayLayers(
+        drink.layers.flatMap((l) => Array<Ingredient>(l.parts).fill(l.ing)),
+        !!drink.orderMatters,
+      )
+    : [];
 
   const add = (ing: Ingredient) => {
     if (full || result || !drink) return;
@@ -105,12 +165,20 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
     setResult(r);
     window.setTimeout(() => (r.ok ? play.nailed() : play.notQuite()), 120);
     onAnswered();
-    if (r.ok) { onMood('cheer'); onCheer(); setFly(drink); } else onMood('idle');
+    if (r.ok) {
+      onMood('cheer');
+      onCheer();
+      setFly(drink);
+    } else onMood('idle');
   };
 
   const next = () => {
     const d = deck.current!.next();
-    setDrink(d); setPours([]); setResult(null); setHint(0); setPour(null);
+    setDrink(d);
+    setPours([]);
+    setResult(null);
+    setHint(0);
+    setPour(null);
     onMood('order');
   };
 
@@ -150,7 +218,10 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
     fit();
     const t = [window.setTimeout(fit, 150), window.setTimeout(fit, 800)];
     window.addEventListener('resize', fit);
-    return () => { t.forEach(clearTimeout); window.removeEventListener('resize', fit); };
+    return () => {
+      t.forEach(clearTimeout);
+      window.removeEventListener('resize', fit);
+    };
   }, [compact]);
 
   const stats = `${progress.correct} right of ${progress.attempts} · streak ${progress.streak}`;
@@ -168,7 +239,17 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
       onClick={() => add(ing)}
     >
       <JarArt ing={ing} />
-      <span className="jar-label">{ing === 'half-and-half' ? <>steamed half-<br />and-half</> : LABEL[ing]}</span>
+      <span className="jar-label">
+        {ing === 'half-and-half' ? (
+          <>
+            steamed half-
+            <br />
+            and-half
+          </>
+        ) : (
+          LABEL[ing]
+        )}
+      </span>
       {(counts.get(ing) ?? 0) >= 2 ? <span className="chip jar-chip">x{counts.get(ing)}</span> : null}
     </button>
   );
@@ -191,36 +272,70 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
     </>
   );
   const tabsEl = (
-      <div className="room-tabs" role="group" aria-label="Question mode">
-        {MODES.map((m) => <button key={m.id} type="button" className="room-tab" aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>{m.label}</button>)}
-      </div>
+    <div className="room-tabs" role="group" aria-label="Question mode">
+      {MODES.map((m) => (
+        <button key={m.id} type="button" className="room-tab" aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
+          {m.label}
+        </button>
+      ))}
+    </div>
   );
   const buttonsEl = (
-      <div className="counter-buttons">
-        <button type="button" className="btn-inline" disabled={dis || !pours.length} onClick={() => { play.swish(); setPours((p) => p.slice(0, -1)); }}>undo</button>
-        <button type="button" className="btn-inline" disabled={dis || !pours.length} onClick={() => { play.swish(); setPours([]); }}>clear</button>
-        <button type="button" className="btn-inline" disabled={dis || hint === 2} onClick={() => setHint((h) => (h === 0 ? 1 : 2))}>hint</button>
-        <button type="button" className="btn-primary" disabled={dis || !pours.length} onClick={serve}>SERVE IT</button>
-      </div>
+    <div className="counter-buttons">
+      <button
+        type="button"
+        className="btn-inline"
+        disabled={dis || !pours.length}
+        onClick={() => {
+          play.swish();
+          setPours((p) => p.slice(0, -1));
+        }}
+      >
+        undo
+      </button>
+      <button
+        type="button"
+        className="btn-inline"
+        disabled={dis || !pours.length}
+        onClick={() => {
+          play.swish();
+          setPours([]);
+        }}
+      >
+        clear
+      </button>
+      <button type="button" className="btn-inline" disabled={dis || hint === 2} onClick={() => setHint((h) => (h === 0 ? 1 : 2))}>
+        hint
+      </button>
+      <button type="button" className="btn-primary" disabled={dis || !pours.length} onClick={serve}>
+        SERVE IT
+      </button>
+    </div>
   );
-  const statsEl = (
-      <p className="room-stats">{stats}</p>
-  );
+  const statsEl = <p className="room-stats">{stats}</p>;
   const resultEl = (
     <>
       {result && drink ? (
         <div className="room-result" role="status">
           {!result.ok ? (
             <div className="rr-glasses">
-              <figure><TestGlass layers={mine} scale={0.6} /><figcaption>yours</figcaption></figure>
-              <figure><TestGlass layers={answer} drink={drink} scale={0.6} /><figcaption>correct</figcaption></figure>
+              <figure>
+                <TestGlass layers={mine} scale={0.6} />
+                <figcaption>yours</figcaption>
+              </figure>
+              <figure>
+                <TestGlass layers={answer} drink={drink} scale={0.6} />
+                <figcaption>correct</figcaption>
+              </figure>
             </div>
           ) : null}
           <div className="rr-text">
             <span className={`stamp ${result.ok ? 'win lilac' : 'miss'}`}>{result.ok ? 'NAILED IT' : 'NOT QUITE'}</span>
             <p className="rr-feedback">{feedback(drink, result)}</p>
             <p className="rr-tip">{drink.tip}</p>
-            <button type="button" className="btn-primary" autoFocus onClick={next}>NEXT DRINK</button>
+            <button type="button" className="btn-primary" autoFocus onClick={next}>
+              NEXT DRINK
+            </button>
           </div>
         </div>
       ) : null}
@@ -234,7 +349,9 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
         <div key={r} className={`shelf-board r${r}`} style={{ left: SHELF_X - 16, top: t + 74, width: (r === 0 ? ROW1.length : ROW2.length) * PITCH + 4 }} />
       ))}
       {SIGNS.map((c) => (
-        <span key={c.text} className={`shelf-sign${c.left ? ' is-left' : ' is-top'}`} style={{ left: c.x, top: c.y, '--i': c.i } as React.CSSProperties}>{c.text}</span>
+        <span key={c.text} className={`shelf-sign${c.left ? ' is-left' : ' is-top'}`} style={{ left: c.x, top: c.y, '--i': c.i } as React.CSSProperties}>
+          {c.text}
+        </span>
       ))}
       {ROW1.map((ing, i) => jar(ing, i, 0))}
       {ROW2.map((ing, i) => jar(ing, i, 1))}
@@ -243,10 +360,40 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
 
       {/* the counter, with the glass on it */}
       <div className="counter-art" style={{ top: COUNTER_TOP }} aria-hidden="true">
-        <Art width={3200} height={112} shapes={[
-          { d: closed([[0, 0], [3200, 0], [3200, 28], [0, 28]], 201, 80), fill: PAPER, w: 5 },
-          { d: closed([[0, 28], [3200, 28], [3200, 110], [0, 110]], 202, 80), fill: INK, w: 5 },
-        ]} />
+        <Art
+          width={3200}
+          height={112}
+          shapes={[
+            {
+              d: closed(
+                [
+                  [0, 0],
+                  [3200, 0],
+                  [3200, 28],
+                  [0, 28],
+                ],
+                201,
+                80,
+              ),
+              fill: PAPER,
+              w: 5,
+            },
+            {
+              d: closed(
+                [
+                  [0, 28],
+                  [3200, 28],
+                  [3200, 110],
+                  [0, 110],
+                ],
+                202,
+                80,
+              ),
+              fill: INK,
+              w: 5,
+            },
+          ]}
+        />
       </div>
       <div className="room-glass" style={{ left: 640 - GLASS_W / 2, top: COUNTER_TOP - GLASS_H + 4, width: GLASS_W, height: GLASS_H }}>
         <TestGlass layers={mine} />
@@ -254,12 +401,33 @@ export function TestingRoom({ viewLeft, bag, onMood, onCheer, onAnswered, compac
         {result?.ok ? <span className="room-stamp">NAILED IT</span> : null}
       </div>
 
-      {!compact ? <>{tabsEl}{buttonsEl}{statsEl}{resultEl}</> : null}
-      {compact ? createPortal(<div className="ph-room">{resultEl}<div className="ph-room-bar">{tabsEl}<div className="ph-room-row">{buttonsEl}</div><div className="ph-room-foot">{statsEl}</div></div></div>, document.body) : null}
+      {!compact ? (
+        <>
+          {tabsEl}
+          {buttonsEl}
+          {statsEl}
+          {resultEl}
+        </>
+      ) : null}
+      {compact
+        ? createPortal(
+            <div className="ph-room">
+              {resultEl}
+              <div className="ph-room-bar">
+                {tabsEl}
+                <div className="ph-room-row">{buttonsEl}</div>
+                <div className="ph-room-foot">{statsEl}</div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
 
       {fly ? (
         <div ref={flyEl} className="fly-card" style={{ width: CARD_W, height: CARD_H }} aria-hidden="true">
-          <div className="cc-face" style={{ position: 'absolute', inset: 0 }}><CardFront drink={fly} mastered /></div>
+          <div className="cc-face" style={{ position: 'absolute', inset: 0 }}>
+            <CardFront drink={fly} mastered />
+          </div>
         </div>
       ) : null}
     </div>

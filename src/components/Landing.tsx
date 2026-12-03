@@ -21,7 +21,9 @@ async function goLandscape() {
     if (!o?.lock || !document.documentElement.requestFullscreen) return; // iPhone Safari has neither: nothing happens, the door still opens
     await document.documentElement.requestFullscreen();
     await o.lock('landscape');
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -35,9 +37,21 @@ export function Landing({ onStart, zooming }: Props) {
     goLandscape();
     unlock(); // the door tap is the first gesture: the music starts here
     // a second tap skips the walk, and so does reduced motion
-    if (phase !== 'idle' || reduced()) { timers.current.forEach(clearTimeout); timers.current = []; setPhase('in'); play.door(); onStart(); return; }
+    if (phase !== 'idle' || reduced()) {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      setPhase('in');
+      play.door();
+      onStart();
+      return;
+    }
     setPhase('walk');
-    timers.current.push(window.setTimeout(() => { setPhase('in'); play.door(); }, WALK_MS));
+    timers.current.push(
+      window.setTimeout(() => {
+        setPhase('in');
+        play.door();
+      }, WALK_MS),
+    );
     timers.current.push(window.setTimeout(onStart, WALK_MS + 220));
   };
 
@@ -46,13 +60,22 @@ export function Landing({ onStart, zooming }: Props) {
       <h1 className="sr-only">Know Your Coffee</h1>
       <div className="landing-art" dangerouslySetInnerHTML={{ __html: landing }} />
       <p className="landing-sign">never sure what coffee to order? welcome to the coffee tour to walk around, understand what goes in each cup, and make your next order easy!</p>
-      <div className={`landing-char${phase === 'in' ? ' is-in' : ''}`} style={{ left: (phase === 'idle' ? HOME_X : DOOR_X) - CHAR_H * 0.2, top: FEET - CHAR_H, transitionDuration: phase === 'walk' || phase === 'in' ? `${WALK_MS}ms` : '0ms' }} aria-hidden="true">
+      <div
+        className={`landing-char${phase === 'in' ? ' is-in' : ''}`}
+        style={{ left: (phase === 'idle' ? HOME_X : DOOR_X) - CHAR_H * 0.2, top: FEET - CHAR_H, transitionDuration: phase === 'walk' || phase === 'in' ? `${WALK_MS}ms` : '0ms' }}
+        aria-hidden="true"
+      >
         <AnimatedCharacter state={phase === 'walk' ? 'walk' : phase === 'in' ? 'idle' : 'idle'} facing={1} height={CHAR_H} steps />
       </div>
       <p className="landing-credit">
-        made by <a href="https://sehaznagpal.vercel.app" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>Sehaz Nagpal</a>
+        made by{' '}
+        <a href="https://sehaznagpal.vercel.app" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+          Sehaz Nagpal
+        </a>
         {' \u00b7 '}
-        <a href="https://sehaznagpal.vercel.app/case-study/know-your-coffee" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>case study</a>
+        <a href="https://sehaznagpal.vercel.app/case-study/know-your-coffee" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+          case study
+        </a>
       </p>
       <a
         className="sign-link"
@@ -64,14 +87,7 @@ export function Landing({ onStart, zooming }: Props) {
         onClick={(e) => e.stopPropagation()}
       />
       <p className="landing-caption">tap on the door to start.</p>
-      <button
-        type="button"
-        className="door-hit"
-        style={DOOR}
-        aria-label="Open the door and start"
-        onClick={tap}
-        disabled={zooming}
-      />
+      <button type="button" className="door-hit" style={DOOR} aria-label="Open the door and start" onClick={tap} disabled={zooming} />
     </div>
   );
 }

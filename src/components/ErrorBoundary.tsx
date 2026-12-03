@@ -19,7 +19,16 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
       <div className="modal-backdrop">
         <div className="oops" role="alert">
           <p>something broke - try again</p>
-          <button type="button" className="btn-inline" onClick={() => { this.setState({ failed: false }); this.props.onReset(); }}>close</button>
+          <button
+            type="button"
+            className="btn-inline"
+            onClick={() => {
+              this.setState({ failed: false });
+              this.props.onReset();
+            }}
+          >
+            close
+          </button>
         </div>
       </div>
     );

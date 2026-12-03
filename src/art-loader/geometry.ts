@@ -19,7 +19,8 @@ function findOffset(vessel: string, maskD: string): [number, number] {
   for (const p of pathDs(vessel)) {
     if (cmdsOf(p) !== cmdsOf(maskD)) continue;
     const vn = p.match(NUM)!.map(Number);
-    const dx = vn[0] - mn[0], dy = vn[1] - mn[1];
+    const dx = vn[0] - mn[0],
+      dy = vn[1] - mn[1];
     if (vn.every((x, k) => Math.abs(x - mn[k] - (k % 2 ? dy : dx)) < 0.6)) return [dx, dy];
   }
   throw new Error('liquid mask does not match the vessel art');

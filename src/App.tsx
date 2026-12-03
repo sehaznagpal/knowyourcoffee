@@ -55,11 +55,14 @@ export default function App() {
     if (staticMode) return setPhase('table');
     const reduced = reducedMotion();
     setPhase('zoom');
-    later(() => {
-      setPhase('table');
-      setEntering(true);
-      later(() => setEntering(false), reduced ? FADE_MS : ENTER_MS);
-    }, reduced ? FADE_MS : ZOOM_MS);
+    later(
+      () => {
+        setPhase('table');
+        setEntering(true);
+        later(() => setEntering(false), reduced ? FADE_MS : ENTER_MS);
+      },
+      reduced ? FADE_MS : ZOOM_MS,
+    );
   };
 
   const goHome = () => {
@@ -102,12 +105,7 @@ export default function App() {
           <Landing onStart={start} zooming={phase === 'zoom'} />
         )}
       </div>
-      {showCircle ? (
-        <div
-          className={`wipe ${phase === 'zoom' ? 'grow' : 'out'}`}
-          style={{ left: cx - radius, top: cy - radius, width: radius * 2, height: radius * 2 }}
-        />
-      ) : null}
+      {showCircle ? <div className={`wipe ${phase === 'zoom' ? 'grow' : 'out'}`} style={{ left: cx - radius, top: cy - radius, width: radius * 2, height: radius * 2 }} /> : null}
       {isTestOpen ? <TestModal onClose={() => setIsTestOpen(false)} /> : null}
       <RotateGate portrait={portrait} />
     </div>

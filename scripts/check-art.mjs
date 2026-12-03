@@ -16,7 +16,8 @@ function offset(vessel, mask) {
   for (const p of paths(vessel)) {
     if (cmds(p) !== cmds(m)) continue;
     const vn = nums(p);
-    const dx = vn[0] - mn[0], dy = vn[1] - mn[1];
+    const dx = vn[0] - mn[0],
+      dy = vn[1] - mn[1];
     if (vn.every((x, k) => Math.abs(x - mn[k] - (k % 2 ? dy : dx)) < 0.6)) return [+dx.toFixed(2), +dy.toFixed(2)];
   }
   return null;
@@ -27,11 +28,19 @@ for (const n of ['landing.svg', 'table.svg', 'frames.svg']) {
   const s = read(n);
   rows.push([n, s ? s.length : 'MISSING', s ? vb(s) : '-', '-', '-']);
 }
-const pairs = [['vessel/01.svg', 'vessel/liquid-mask_01.svg'], ['vessel/02.svg', 'vessel/liquid-mask_02.svg'],
-  ['vessel/03.svg', 'vessel/liquid-mask_03.svg'], ['test-glass.svg', 'liquid-mask_test-glass.svg']];
+const pairs = [
+  ['vessel/01.svg', 'vessel/liquid-mask_01.svg'],
+  ['vessel/02.svg', 'vessel/liquid-mask_02.svg'],
+  ['vessel/03.svg', 'vessel/liquid-mask_03.svg'],
+  ['test-glass.svg', 'liquid-mask_test-glass.svg'],
+];
 for (const [v, m] of pairs) {
-  const vs = read(v), ms = read(m);
-  if (!vs || !ms) { rows.push([v, vs ? vs.length : 'MISSING', '-', ms ? vb(ms) : 'MASK MISSING', '-']); continue; }
+  const vs = read(v),
+    ms = read(m);
+  if (!vs || !ms) {
+    rows.push([v, vs ? vs.length : 'MISSING', '-', ms ? vb(ms) : 'MASK MISSING', '-']);
+    continue;
+  }
   rows.push([v, vs.length, vb(vs), `mask ${vb(ms)}`, JSON.stringify(offset(vs, ms) ?? 'NO MATCH')]);
 }
 console.log('file | bytes | viewBox | mask viewBox | mask offset in vessel');

@@ -17,7 +17,6 @@ const LINGER_MS = 120; // others stay dimmed this long after the pointer leaves 
 const STAGE = { w: 1280, h: 832 };
 const ARROW_INSET = 24; // arrows sit 24px inside the screen edges
 
-
 export function Table({ scale, entering, active, onHome, onTest }: Props) {
   const cupEls = useRef<(HTMLDivElement | null)[]>([]);
   const tagEls = useRef<(HTMLSpanElement | null)[]>([]);
@@ -63,7 +62,9 @@ export function Table({ scale, entering, active, onHome, onTest }: Props) {
   }, []);
 
   // the cup list changes with the viewport size: put every cup back where the loop says it is
-  useLayoutEffect(() => { mover.current?.refresh(); }, [strip]);
+  useLayoutEffect(() => {
+    mover.current?.refresh();
+  }, [strip]);
 
   const show = (i: number, pinned: boolean) => {
     clearTimeout(lingerTimer.current);
@@ -111,8 +112,12 @@ export function Table({ scale, entering, active, onHome, onTest }: Props) {
       clearTimeout(idle);
       idle = window.setTimeout(settle, 140);
     };
-    const away = (e: PointerEvent) => { if (!(e.target as Element).closest('.cup')) closeNow(); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') closeNow(); };
+    const away = (e: PointerEvent) => {
+      if (!(e.target as Element).closest('.cup')) closeNow();
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeNow();
+    };
     document.addEventListener('pointerdown', away);
     window.addEventListener('keydown', esc);
     window.addEventListener('keydown', onKey);
@@ -171,7 +176,9 @@ export function Table({ scale, entering, active, onHome, onTest }: Props) {
   return (
     <div className={`table-screen${entering ? ' entering' : ''}${open ? ' has-card' : ''}`}>
       <div className="frames" dangerouslySetInnerHTML={{ __html: frames }} />
-      <button type="button" className="wordmark" onClick={onHome}>know your coffee</button>
+      <button type="button" className="wordmark" onClick={onHome}>
+        know your coffee
+      </button>
       <div className="board" role="img" aria-label="hover over any cup to see what's inside">
         {/* the board's strings continue up past the stage on tall windows; drawn as svg so they rasterise like the art */}
         <svg className="board-strings" width="244" height="202" viewBox="0 0 244 202" aria-hidden="true">
@@ -195,7 +202,9 @@ export function Table({ scale, entering, active, onHome, onTest }: Props) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onClickCapture={(e) => { if (suppressClick.current) e.stopPropagation(); }}
+        onClickCapture={(e) => {
+          if (suppressClick.current) e.stopPropagation();
+        }}
       >
         <div className="cups" data-active={open || lingering ? '' : undefined} style={{ left: ZONE_PAD, top: -ZONE.top }}>
           {Array.from({ length: strip.copies * COUNT }, (_, i) => {
@@ -203,23 +212,43 @@ export function Table({ scale, entering, active, onHome, onTest }: Props) {
             const x = cupX(i, 0, strip);
             const slot = (x - viewLeft) / PITCH; // 0 at the left screen edge
             return (
-            <Cup
-              key={`${d.id}-${Math.floor(i / COUNT)}`}
-              drink={d}
-              x={x}
-              popDelay={slot > -1 && slot < viewW / PITCH + 1 ? Math.max(0, slot) * 30 : undefined}
-              active={open?.i === i}
-              refCb={(el) => { cupEls.current[i] = el; }}
-              onEnter={() => { if (!openRef.current?.pinned) show(i, false); }}
-              onLeave={() => { if (!openRef.current?.pinned) release(); }}
-              onTap={(type) => { if (type === 'touch' && openRef.current?.i === i && openRef.current.pinned) closeNow(); else show(i, true); }}
-              onFocus={() => { if (!openRef.current?.pinned) show(i, false); }}
-              onBlur={() => { if (!openRef.current?.pinned) release(); }}
-            />
+              <Cup
+                key={`${d.id}-${Math.floor(i / COUNT)}`}
+                drink={d}
+                x={x}
+                popDelay={slot > -1 && slot < viewW / PITCH + 1 ? Math.max(0, slot) * 30 : undefined}
+                active={open?.i === i}
+                refCb={(el) => {
+                  cupEls.current[i] = el;
+                }}
+                onEnter={() => {
+                  if (!openRef.current?.pinned) show(i, false);
+                }}
+                onLeave={() => {
+                  if (!openRef.current?.pinned) release();
+                }}
+                onTap={(type) => {
+                  if (type === 'touch' && openRef.current?.i === i && openRef.current.pinned) closeNow();
+                  else show(i, true);
+                }}
+                onFocus={() => {
+                  if (!openRef.current?.pinned) show(i, false);
+                }}
+                onBlur={() => {
+                  if (!openRef.current?.pinned) release();
+                }}
+              />
             );
           })}
           {Array.from({ length: strip.copies * CATEGORIES.length }, (_, t) => (
-            <span key={`${CATEGORIES[t % CATEGORIES.length]}-${Math.floor(t / CATEGORIES.length)}`} className="tag" ref={(el) => { tagEls.current[t] = el; }} style={{ left: 0, top: TAG_TOP, transform: `translateX(${tagX(t, 0, strip)}px)` }}>
+            <span
+              key={`${CATEGORIES[t % CATEGORIES.length]}-${Math.floor(t / CATEGORIES.length)}`}
+              className="tag"
+              ref={(el) => {
+                tagEls.current[t] = el;
+              }}
+              style={{ left: 0, top: TAG_TOP, transform: `translateX(${tagX(t, 0, strip)}px)` }}
+            >
               {CATEGORIES[t % CATEGORIES.length]}
             </span>
           ))}
@@ -229,7 +258,9 @@ export function Table({ scale, entering, active, onHome, onTest }: Props) {
       <ArrowButton dir="left" left={viewLeft + ARROW_INSET} onClick={() => nudge(-3, 600)} />
       <ArrowButton dir="right" left={viewLeft + viewW - ARROW_INSET - 56} onClick={() => nudge(3, 600)} />
       <Legend />
-      <button type="button" className="btn test-btn" onClick={onTest}>test what you learned</button>
+      <button type="button" className="btn test-btn" onClick={onTest}>
+        test what you learned
+      </button>
     </div>
   );
 }

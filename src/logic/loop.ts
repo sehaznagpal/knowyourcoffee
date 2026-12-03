@@ -22,21 +22,23 @@ const wrapX = (v: number, { lo, copies }: Strip) => {
 };
 
 /** `index` runs over every rendered cup: loop copy * COUNT + drink. Returns the cup centre in stage px. */
-export const cupX = (index: number, pos: number, strip: Strip) =>
-  wrapX(cupBase[index % COUNT] + Math.floor(index / COUNT) * LEN - pos, strip);
+export const cupX = (index: number, pos: number, strip: Strip) => wrapX(cupBase[index % COUNT] + Math.floor(index / COUNT) * LEN - pos, strip);
 /** Left edge of tag `index` (loop copy * 5 + category). */
-export const tagX = (index: number, pos: number, strip: Strip) =>
-  wrapX(tagBase[index % TAGS] + Math.floor(index / TAGS) * LEN - pos, strip);
+export const tagX = (index: number, pos: number, strip: Strip) => wrapX(tagBase[index % TAGS] + Math.floor(index / TAGS) * LEN - pos, strip);
 
 /** Scroll offset at which cup number `m` (any integer, counted along the endless loop) is at rest. */
 export const stopOffset = (m: number) => cupBase[((m % COUNT) + COUNT) % COUNT] - cupBase[0] + Math.floor(m / COUNT) * LEN;
 /** Number of the cup whose rest offset is nearest to `pos`. */
 export function nearestStop(pos: number): number {
   const base = Math.floor(pos / LEN) * COUNT;
-  let best = base, bd = Infinity;
+  let best = base,
+    bd = Infinity;
   for (let m = base - 1; m <= base + COUNT; m++) {
     const d = Math.abs(stopOffset(m) - pos);
-    if (d < bd) { bd = d; best = m; }
+    if (d < bd) {
+      bd = d;
+      best = m;
+    }
   }
   return best;
 }

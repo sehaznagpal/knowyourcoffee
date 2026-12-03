@@ -10,7 +10,13 @@ const kick = () => {
 window.addEventListener('orientationchange', kick);
 window.visualViewport?.addEventListener('resize', kick);
 // holding a walk button must never scroll or bounce the page (typing in the search box and the result list still work)
-document.addEventListener('touchmove', (e) => { if (!(e.target as Element | null)?.closest?.('input, .g-results, [data-scroll]')) e.preventDefault(); }, { passive: false });
+document.addEventListener(
+  'touchmove',
+  (e) => {
+    if (!(e.target as Element | null)?.closest?.('input, .g-results, [data-scroll]')) e.preventDefault();
+  },
+  { passive: false },
+);
 
 const root = createRoot(document.getElementById('root')!);
 if (window.location.pathname.replace(/\/+$/, '') === '/dev/character') {

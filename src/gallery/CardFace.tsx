@@ -16,7 +16,9 @@ export function CardFront({ drink, mastered }: { drink: Drink; mastered: boolean
     <div className="cf">
       <span className="cf-tag">{drink.category}</span>
       {mastered ? <span className="cf-stamp">NAILED IT</span> : null}
-      <div className="cf-pic" style={{ width: CARD_PIC.w, height: CARD_PIC.h }}><CardArt f={f} /></div>
+      <div className="cf-pic" style={{ width: CARD_PIC.w, height: CARD_PIC.h }}>
+        <CardArt f={f} />
+      </div>
       <h2 className="cf-name">{drink.name.toLowerCase()}</h2>
       <p className="cf-recipe">{recipeLine(drink, (i) => LABEL[i])}</p>
     </div>
@@ -33,12 +35,18 @@ export const CAT_STYLE: Record<Drink['category'], { bg: string; fg: string }> = 
 };
 // Big cut-paper beans: [centre x, centre y, half length, half width, rotation]. They overlap and run off the band's edges.
 const BEANS: [number, number, number, number, number][] = [
-  [26, 28, 74, 46, -32], [118, 44, 68, 44, 24], [205, 14, 64, 40, -52], [282, 62, 64, 48, 16], [78, 128, 74, 44, -8], [214, 128, 76, 46, 18],
+  [26, 28, 74, 46, -32],
+  [118, 44, 68, 44, 24],
+  [205, 14, 64, 40, -52],
+  [282, 62, 64, 48, 16],
+  [78, 128, 74, 44, -8],
+  [214, 128, 76, 46, 18],
 ];
 // a hand-cut polygon around each bean: straight edges, a little uneven
 const beanPoints = (rx: number, ry: number, seed: number) =>
   Array.from({ length: 10 }, (_, i) => {
-    const t = (i / 10) * Math.PI * 2, j = 0.9 + 0.12 * Math.sin(i * 2.3 + seed);
+    const t = (i / 10) * Math.PI * 2,
+      j = 0.9 + 0.12 * Math.sin(i * 2.3 + seed);
     return `${(Math.cos(t) * rx * j).toFixed(1)},${(Math.sin(t) * ry * j).toFixed(1)}`;
   }).join(' ');
 export function BeanBand({ className = 'cb-band' }: { className?: string }) {
@@ -47,14 +55,25 @@ export function BeanBand({ className = 'cb-band' }: { className?: string }) {
       <rect width="320" height="138" fill="#F4F0E4" />
       <defs>
         {BEANS.map(([x, y, rx, ry, r], i) => (
-          <clipPath key={i} id={`cb-bean-${i}`}><polygon points={beanPoints(rx, ry, i)} transform={`translate(${x} ${y}) rotate(${r})`} /></clipPath>
+          <clipPath key={i} id={`cb-bean-${i}`}>
+            <polygon points={beanPoints(rx, ry, i)} transform={`translate(${x} ${y}) rotate(${r})`} />
+          </clipPath>
         ))}
       </defs>
-      {BEANS.map(([x, y, rx, ry, r], i) => <polygon key={i} points={beanPoints(rx, ry, i)} transform={`translate(${x} ${y}) rotate(${r})`} fill="#1E1E1E" />)}
+      {BEANS.map(([x, y, rx, ry, r], i) => (
+        <polygon key={i} points={beanPoints(rx, ry, i)} transform={`translate(${x} ${y}) rotate(${r})`} fill="#1E1E1E" />
+      ))}
       {/* the centre crease of each bean is cut out as a paper gap */}
       {BEANS.map(([x, y, rx, ry, r], i) => (
         <g key={i} clipPath={`url(#cb-bean-${i})`}>
-          <path d={`M${-rx * 1.1} ${ry * 0.05} C${-rx * 0.4} ${-ry * 0.35} ${rx * 0.4} ${ry * 0.35} ${rx * 1.1} ${-ry * 0.05}`} transform={`translate(${x} ${y}) rotate(${r})`} fill="none" stroke="#F4F0E4" strokeWidth="7" strokeLinecap="butt" />
+          <path
+            d={`M${-rx * 1.1} ${ry * 0.05} C${-rx * 0.4} ${-ry * 0.35} ${rx * 0.4} ${ry * 0.35} ${rx * 1.1} ${-ry * 0.05}`}
+            transform={`translate(${x} ${y}) rotate(${r})`}
+            fill="none"
+            stroke="#F4F0E4"
+            strokeWidth="7"
+            strokeLinecap="butt"
+          />
         </g>
       ))}
     </svg>
@@ -76,10 +95,14 @@ export function CardBack({ drink, onJump }: { drink: Drink; onJump: (id: string)
     if (!el?.parentElement) return;
     const run = () => {
       const avail = el.parentElement!.clientHeight - 32;
-      el.style.width = '100%'; el.style.height = 'auto'; el.style.transform = 'none';
+      el.style.width = '100%';
+      el.style.height = 'auto';
+      el.style.transform = 'none';
       const need = el.offsetHeight;
       const k = Math.max(0.68, Math.min(1, avail / need));
-      el.style.width = `${100 / k}%`; el.style.height = `${avail / k}px`; el.style.transform = k < 1 ? `scale(${k})` : 'none';
+      el.style.width = `${100 / k}%`;
+      el.style.height = `${avail / k}px`;
+      el.style.transform = k < 1 ? `scale(${k})` : 'none';
     };
     run();
     document.fonts?.ready.then(run);
@@ -88,36 +111,42 @@ export function CardBack({ drink, onJump }: { drink: Drink; onJump: (id: string)
     <div className="cb" style={{ '--cb-bg': c.bg, '--cb-fg': c.fg } as React.CSSProperties}>
       <BeanBand />
       <div className="cb-body">
-       <div className="cb-fit" ref={fit}>
-        <h3>{drink.name.toLowerCase()}<small>{drink.category}</small></h3>
-        <div className="cb-row">
-          <ul className="cb-layers" aria-label="Layers from the top down">
-            {[...ordered].reverse().map((l, i) => (
-              <li key={i} style={{ height: 16 + l.parts * 6 }}>
-                <span className="cb-swatch" style={{ background: drink.blended ? COLOR.blend : COLOR[l.ing] }} />
-                <span className="cb-line" />
-                <span className="cb-tag">{LABEL[l.ing]} x{l.parts}</span>
-              </li>
-            ))}
-          </ul>
-          {drink.orderMatters ? <p className="cb-order">{orderNote(drink)}</p> : null}
-        </div>
-        <p className="cb-tip">{drink.tip}</p>
-        {drink.confusedWith.length ? (
-          <div className="cb-confused">
-            <h4>often confused with</h4>
-            {drink.confusedWith.map((cw) => {
-              const other = DRINKS.find((d) => d.id === cw.id)!;
-              return (
-                <button key={cw.id} type="button" className="cb-chip" onClick={() => onJump(cw.id)} aria-label={`${other.name}: ${cw.text} Go to ${other.name}.`}>
-                  <b>{other.name.toLowerCase()}</b><span>{cw.text}</span>
-                </button>
-              );
-            })}
+        <div className="cb-fit" ref={fit}>
+          <h3>
+            {drink.name.toLowerCase()}
+            <small>{drink.category}</small>
+          </h3>
+          <div className="cb-row">
+            <ul className="cb-layers" aria-label="Layers from the top down">
+              {[...ordered].reverse().map((l, i) => (
+                <li key={i} style={{ height: 16 + l.parts * 6 }}>
+                  <span className="cb-swatch" style={{ background: drink.blended ? COLOR.blend : COLOR[l.ing] }} />
+                  <span className="cb-line" />
+                  <span className="cb-tag">
+                    {LABEL[l.ing]} x{l.parts}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {drink.orderMatters ? <p className="cb-order">{orderNote(drink)}</p> : null}
           </div>
-        ) : null}
-        <p className="cb-foot">{FOOTNOTE}</p>
-       </div>
+          <p className="cb-tip">{drink.tip}</p>
+          {drink.confusedWith.length ? (
+            <div className="cb-confused">
+              <h4>often confused with</h4>
+              {drink.confusedWith.map((cw) => {
+                const other = DRINKS.find((d) => d.id === cw.id)!;
+                return (
+                  <button key={cw.id} type="button" className="cb-chip" onClick={() => onJump(cw.id)} aria-label={`${other.name}: ${cw.text} Go to ${other.name}.`}>
+                    <b>{other.name.toLowerCase()}</b>
+                    <span>{cw.text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+          <p className="cb-foot">{FOOTNOTE}</p>
+        </div>
       </div>
     </div>
   );

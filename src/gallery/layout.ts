@@ -29,7 +29,10 @@ export type FramePlace = {
   x: number; // world x of the frame centre
   kind: FrameKind;
   s: number; // frame art scale
-  w: number; h: number; top: number; rot: number;
+  w: number;
+  h: number;
+  top: number;
+  rot: number;
 };
 
 function place(drink: Drink, x: number, i: number): FramePlace {
@@ -39,7 +42,8 @@ function place(drink: Drink, x: number, i: number): FramePlace {
   const need = Math.max((v.w + 36) / art.inner.w, (v.h + 36) / art.inner.h);
   const cap = art.maxH / art.crop[3];
   const s = Math.max(Math.min(BASE_SCALE[drink.vessel] + (i % 3) * 0.05, cap), need);
-  const w = art.crop[2] * s, h = art.crop[3] * s;
+  const w = art.crop[2] * s,
+    h = art.crop[3] * s;
   const dy = [-6, 8, -10, 4, -2, 10, -8, 2][i % 8]; // hung by hand
   const rot = [-0.7, 0.6, 0.3, -0.5, 0.8, -0.3, 0.5, -0.8][i % 8];
   return { id: drink.id, drink, x, kind, s, w, h, top: FRAME_TOP_MIN + dy + 10, rot };
@@ -88,8 +92,7 @@ export const ROOMS: Room[] = [
   { id: 'testing', label: 'test', x0: CORRIDOR_END, x1: WORLD_W, enter: TEST_DOOR_X - 90 },
 ];
 
-export const recipeLine = (d: Drink, label: (i: Drink['layers'][number]['ing']) => string) =>
-  d.layers.map((l) => `${label(l.ing)} ${l.parts}`).join(' · ');
+export const recipeLine = (d: Drink, label: (i: Drink['layers'][number]['ing']) => string) => d.layers.map((l) => `${label(l.ing)} ${l.parts}`).join(' · ');
 
 // a tiny seeded random, for floorboards
 export function rng(seed: number) {

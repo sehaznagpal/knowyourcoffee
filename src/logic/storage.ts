@@ -14,7 +14,11 @@ export function loadProgress(): Progress {
 }
 
 function save(p: Progress) {
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage unavailable: progress lasts for this visit only */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(p));
+  } catch {
+    /* storage unavailable: progress lasts for this visit only */
+  }
 }
 
 export function recordAnswer(p: Progress, drinkId: string, ok: boolean): Progress {
@@ -31,6 +35,10 @@ export function recordAnswer(p: Progress, drinkId: string, ok: boolean): Progres
 }
 
 export function resetProgress(): Progress {
-  try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
   return { ...EMPTY };
 }
