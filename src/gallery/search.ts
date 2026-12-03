@@ -1,7 +1,12 @@
 import { DRINKS, type Drink } from '../data/drinks';
 
 /** Lower case, no accents, no spaces or hyphens: "Café au lait" and "cafe-au-lait" both become "cafeaulait". */
-export const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export const norm = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
 
 const INDEX = DRINKS.map((d) => ({ d, keys: [d.name, ...d.aliases].map(norm) }));
 
@@ -25,7 +30,8 @@ export function search(query: string): Result[] {
 }
 
 function distance(a: string, b: string) {
-  const m = a.length, n = b.length;
+  const m = a.length,
+    n = b.length;
   let prev = Array.from({ length: n + 1 }, (_, j) => j);
   for (let i = 1; i <= m; i++) {
     const cur = [i];
@@ -38,8 +44,7 @@ function distance(a: string, b: string) {
 /** When nothing matches: the three closest drink names. */
 export function closest(query: string, n = 3): Drink[] {
   const q = norm(query);
-  return INDEX
-    .map(({ d, keys }) => ({ d, dist: Math.min(...keys.map((k) => distance(q, k.slice(0, Math.max(q.length, 3))))) }))
+  return INDEX.map(({ d, keys }) => ({ d, dist: Math.min(...keys.map((k) => distance(q, k.slice(0, Math.max(q.length, 3))))) }))
     .sort((a, b) => a.dist - b.dist)
     .slice(0, n)
     .map((o) => o.d);

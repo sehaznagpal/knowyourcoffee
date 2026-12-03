@@ -21,9 +21,10 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 function useFit(compact: boolean) {
   // phone: the card takes about 90% of the screen height and the buttons stand beside it
-  const calc = () => compact
-    ? Math.min(1.15, (window.innerHeight * 0.9) / CARD_H, (window.innerWidth * 0.96) / (CARD_W + 450))
-    : Math.min(1.15, (window.innerHeight * 0.84) / (CARD_H + 64), (window.innerWidth * 0.9) / (CARD_W + 170));
+  const calc = () =>
+    compact
+      ? Math.min(1.15, (window.innerHeight * 0.9) / CARD_H, (window.innerWidth * 0.96) / (CARD_W + 450))
+      : Math.min(1.15, (window.innerHeight * 0.84) / (CARD_H + 64), (window.innerWidth * 0.9) / (CARD_W + 170));
   const [s, setS] = useState(calc);
   useEffect(() => {
     const on = () => setS(calc());
@@ -45,29 +46,53 @@ export function CoffeeCard({ drink, mastered, tour, onClose, onNav, onJump, onSh
   useEffect(() => {
     userFlipped.current = false;
     if (!firstOpen(drink.id)) return;
-    const t = window.setTimeout(() => { if (!userFlipped.current) { play.flip(); setFlipped(true); } }, 4000);
+    const t = window.setTimeout(() => {
+      if (!userFlipped.current) {
+        play.flip();
+        setFlipped(true);
+      }
+    }, 4000);
     return () => clearTimeout(t);
   }, [drink.id]);
-  const flip = () => { userFlipped.current = true; play.flip(); setFlipped((f) => !f); };
+  const flip = () => {
+    userFlipped.current = true;
+    play.flip();
+    setFlipped((f) => !f);
+  };
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     box.current?.focus();
     const key = (e: KeyboardEvent) => {
       const onButton = !!(e.target as Element).closest?.('button');
-      if (e.code === 'Space' && !onButton) { e.preventDefault(); flip(); }
-      else if (e.key === 'ArrowRight' && !tour) { e.preventDefault(); onNav(1); }
-      else if (e.key === 'ArrowLeft' && !tour) { e.preventDefault(); onNav(-1); }
-      else if (e.key === 'Tab' && box.current) {
+      if (e.code === 'Space' && !onButton) {
+        e.preventDefault();
+        flip();
+      } else if (e.key === 'ArrowRight' && !tour) {
+        e.preventDefault();
+        onNav(1);
+      } else if (e.key === 'ArrowLeft' && !tour) {
+        e.preventDefault();
+        onNav(-1);
+      } else if (e.key === 'Tab' && box.current) {
         const f = [...box.current.querySelectorAll<HTMLElement>('button:not([disabled])')];
         if (!f.length) return;
-        const first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        const first = f[0],
+          last = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); prev?.focus?.(); };
+    return () => {
+      document.removeEventListener('keydown', key);
+      prev?.focus?.();
+    };
   }, [onNav, tour]);
 
   return createPortal(
@@ -85,10 +110,14 @@ export function CoffeeCard({ drink, mastered, tour, onClose, onNav, onJump, onSh
         {!tour ? (
           <>
             <button type="button" className="arrow-btn cc-arrow cc-prev" aria-label="Previous coffee" onClick={() => onNav(-1)}>
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 3 6 10l7 7" stroke="#1e1e1e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M13 3 6 10l7 7" stroke="#1e1e1e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
             <button type="button" className="arrow-btn cc-arrow cc-next" aria-label="Next coffee" onClick={() => onNav(1)}>
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3l7 7-7 7" stroke="#1e1e1e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M7 3l7 7-7 7" stroke="#1e1e1e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
           </>
         ) : null}
@@ -96,8 +125,12 @@ export function CoffeeCard({ drink, mastered, tour, onClose, onNav, onJump, onSh
         <div
           className={`cc${flipped ? ' is-flipped' : ''}`}
           style={{ width: CARD_W, height: CARD_H }}
-          onClick={(e) => { if (!(e.target as Element).closest('button')) flip(); }}
-          onPointerDown={(e) => { if (e.pointerType === 'touch') swipe.current = e.clientX; }}
+          onClick={(e) => {
+            if (!(e.target as Element).closest('button')) flip();
+          }}
+          onPointerDown={(e) => {
+            if (e.pointerType === 'touch') swipe.current = e.clientX;
+          }}
           onPointerUp={(e) => {
             if (swipe.current === null || tour) return;
             const dx = e.clientX - swipe.current;
@@ -106,23 +139,41 @@ export function CoffeeCard({ drink, mastered, tour, onClose, onNav, onJump, onSh
           }}
         >
           <div className="cc-flip">
-            <div className="cc-face cc-front" aria-hidden={flipped}><CardFront drink={drink} mastered={mastered} /></div>
-            <div className="cc-face cc-back" aria-hidden={!flipped}><CardBack drink={drink} onJump={onJump} /></div>
+            <div className="cc-face cc-front" aria-hidden={flipped}>
+              <CardFront drink={drink} mastered={mastered} />
+            </div>
+            <div className="cc-face cc-back" aria-hidden={!flipped}>
+              <CardBack drink={drink} onJump={onJump} />
+            </div>
           </div>
         </div>
 
         <div className="cc-bar">
-          <button type="button" className="btn-primary cc-flipbtn" onClick={flip}>{flipped ? 'front' : 'flip'}</button>
+          <button type="button" className="btn-primary cc-flipbtn" onClick={flip}>
+            {flipped ? 'front' : 'flip'}
+          </button>
           {tour ? (
             <>
-              {tour.i + 1 < tour.total ? <button type="button" className="btn-inline" onClick={tour.onNext}>next stop</button> : null}
-              <button type="button" className="btn-inline" onClick={tour.onEnd}>{tour.i + 1 < tour.total ? 'end tour' : 'finish'}</button>
-              <span className="cc-count">{tour.i + 1} of {tour.total}</span>
+              {tour.i + 1 < tour.total ? (
+                <button type="button" className="btn-inline" onClick={tour.onNext}>
+                  next stop
+                </button>
+              ) : null}
+              <button type="button" className="btn-inline" onClick={tour.onEnd}>
+                {tour.i + 1 < tour.total ? 'end tour' : 'finish'}
+              </button>
+              <span className="cc-count">
+                {tour.i + 1} of {tour.total}
+              </span>
             </>
           ) : (
             <>
-              <button type="button" className="btn-inline" onClick={onShow}>show on the wall</button>
-              <button type="button" className="btn-inline" onClick={onClose}>close</button>
+              <button type="button" className="btn-inline" onClick={onShow}>
+                show on the wall
+              </button>
+              <button type="button" className="btn-inline" onClick={onClose}>
+                close
+              </button>
             </>
           )}
         </div>

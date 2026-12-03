@@ -40,19 +40,43 @@ export function Cup({ drink, x, popDelay, active, refCb, onEnter, onLeave, onTap
       tabIndex={0}
       aria-label={`${drink.name}: ${recipeText(drink)}`}
       aria-pressed={active}
-      style={{ left: -v.w / 2, top: v.top, width: v.w, height: reach, transform: `translateX(${x}px)`, '--pop-delay': `${popDelay ?? 0}ms`, '--vh': `${v.h}px`, transformOrigin: `50% ${v.h}px` } as React.CSSProperties}
+      style={
+        {
+          left: -v.w / 2,
+          top: v.top,
+          width: v.w,
+          height: reach,
+          transform: `translateX(${x}px)`,
+          '--pop-delay': `${popDelay ?? 0}ms`,
+          '--vh': `${v.h}px`,
+          transformOrigin: `50% ${v.h}px`,
+        } as React.CSSProperties
+      }
       data-pop={popDelay !== undefined ? '' : undefined}
-      onPointerDown={(e) => { lastType.current = e.pointerType; }}
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') onEnter(); }}
-      onPointerLeave={(e) => { if (e.pointerType === 'mouse') onLeave(); }}
+      onPointerDown={(e) => {
+        lastType.current = e.pointerType;
+      }}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') onEnter();
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') onLeave();
+      }}
       onClick={() => onTap(lastType.current)}
       onFocus={onFocus}
       onBlur={onBlur}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap('keyboard'); } }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onTap('keyboard');
+        }
+      }}
     >
       <div className="vessel" dangerouslySetInnerHTML={{ __html: vessels[drink.vessel] }} />
       <Liquid geom={g} bands={b} blended={drink.blended} crema={drink.crema} microfoam={drink.microfoam} clipId={`clip-${drink.id}`} />
-      <span className="cup-label" aria-hidden="true" style={{ left: labelX, top: LABEL_TOP - v.top }}>{drink.name.toLowerCase()}</span>
+      <span className="cup-label" aria-hidden="true" style={{ left: labelX, top: LABEL_TOP - v.top }}>
+        {drink.name.toLowerCase()}
+      </span>
       {drink.vessel === '01' ? <div className="ribs" dangerouslySetInnerHTML={{ __html: ribs() }} /> : null}
     </div>
   );

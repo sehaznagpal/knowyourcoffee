@@ -1,0 +1,9 @@
+dist
+node_modules
+.diff
+.claude
+art
+reference
+public
+package-lock.json
+src/art/character/v2shapes.ts

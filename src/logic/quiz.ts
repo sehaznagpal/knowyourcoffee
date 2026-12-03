@@ -13,7 +13,20 @@ export const SHELF: { group: string; items: Ingredient[] }[] = [
 const SHELF_ORDER = SHELF.flatMap((g) => g.items);
 
 // Fixed bottom-to-top order for drinks where pour order does not matter; ice and ice cream float on top.
-const DISPLAY_ORDER: Ingredient[] = ['chocolate', 'espresso', 'drip', 'hot-water', 'cold-water', 'steamed-milk', 'cold-milk', 'half-and-half', 'foam', 'whipped-cream', 'ice', 'ice-cream'];
+const DISPLAY_ORDER: Ingredient[] = [
+  'chocolate',
+  'espresso',
+  'drip',
+  'hot-water',
+  'cold-water',
+  'steamed-milk',
+  'cold-milk',
+  'half-and-half',
+  'foam',
+  'whipped-cream',
+  'ice',
+  'ice-cream',
+];
 
 export const countsOf = (items: Ingredient[]) => {
   const c = new Map<Ingredient, number>();
@@ -42,8 +55,10 @@ export type Result = { ok: boolean; missing: Layer[]; extra: Layer[]; orderWrong
 
 export function check(drink: Drink, pours: Ingredient[]): Result {
   const want = expand(drink.layers);
-  const a = countsOf(want), b = countsOf(pours);
-  const missing: Layer[] = [], extra: Layer[] = [];
+  const a = countsOf(want),
+    b = countsOf(pours);
+  const missing: Layer[] = [],
+    extra: Layer[] = [];
   for (const ing of SHELF_ORDER) {
     const d = (a.get(ing) ?? 0) - (b.get(ing) ?? 0);
     if (d > 0) missing.push({ ing, parts: d });
@@ -71,9 +86,17 @@ export function feedback(drink: Drink, r: Result): string {
   return parts.join(' ');
 }
 
-const KIND: Record<Drink['category'], string> = { shots: 'a shot', 'with water': 'made with water', 'with drip': 'made with drip', 'with milk': "it's a milk drink", 'cold & sweet': 'a cold & sweet one' };
+const KIND: Record<Drink['category'], string> = {
+  shots: 'a shot',
+  'with water': 'made with water',
+  'with drip': 'made with drip',
+  'with milk': "it's a milk drink",
+  'cold & sweet': 'a cold & sweet one',
+};
 export const hintText = (drink: Drink) =>
-  `Hint: ${SHELF_ORDER.filter((i) => drink.layers.some((l) => l.ing === i)).map((i) => LABEL[i]).join(', ')}.`; // the old table's test
+  `Hint: ${SHELF_ORDER.filter((i) => drink.layers.some((l) => l.ing === i))
+    .map((i) => LABEL[i])
+    .join(', ')}.`; // the old table's test
 
 /** The testing room's hint comes in two steps and never names an ingredient: first the kind of drink, then how many ingredients it has. */
 export const hintStep = (drink: Drink, level: 1 | 2) =>
@@ -87,9 +110,14 @@ export class Deck {
   private retries: { id: string; due: number }[] = [];
 
   /** `pool`: only these drink ids are asked (default: all 18). */
-  constructor(private rand: () => number = Math.random, private pool?: string[]) {}
+  constructor(
+    private rand: () => number = Math.random,
+    private pool?: string[],
+  ) {}
 
-  get size() { return this.pool?.length ?? DRINKS.length; }
+  get size() {
+    return this.pool?.length ?? DRINKS.length;
+  }
 
   next(): Drink {
     this.asked++;
@@ -117,7 +145,10 @@ export class Deck {
       [ids[i], ids[j]] = [ids[j], ids[i]];
     }
     const k = ids.indexOf(this.last);
-    if (k >= 0 && ids.length > 1) { ids.splice(k, 1); ids.unshift(this.last); } // popped last: keep the repeat away from the start
+    if (k >= 0 && ids.length > 1) {
+      ids.splice(k, 1);
+      ids.unshift(this.last);
+    } // popped last: keep the repeat away from the start
     this.bag = ids;
   }
 }

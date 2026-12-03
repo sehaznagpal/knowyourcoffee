@@ -6,7 +6,10 @@ import { closest, search } from './search';
 export type SearchHandle = { focus: () => void };
 
 /** "find a coffee": matches as you type (names and aliases), arrow keys and Enter pick one. */
-export const SearchBox = forwardRef<SearchHandle, { onPick: (d: Drink) => void; className?: string; autoFocus?: boolean; style?: React.CSSProperties }>(function SearchBox({ onPick, className, autoFocus, style }, ref) {
+export const SearchBox = forwardRef<SearchHandle, { onPick: (d: Drink) => void; className?: string; autoFocus?: boolean; style?: React.CSSProperties }>(function SearchBox(
+  { onPick, className, autoFocus, style },
+  ref,
+) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
@@ -14,15 +17,33 @@ export const SearchBox = forwardRef<SearchHandle, { onPick: (d: Drink) => void; 
   const id = useId();
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }));
 
-  const results = useMemo(() => search(q).slice(0, 6).map((r) => r.drink), [q]);
+  const results = useMemo(
+    () =>
+      search(q)
+        .slice(0, 6)
+        .map((r) => r.drink),
+    [q],
+  );
   const alt = useMemo(() => (q && !results.length ? closest(q) : []), [q, results]);
   const list = results.length ? results : alt;
   useEffect(() => setI(0), [q]);
 
-  const pick = (d: Drink) => { setQ(''); setOpen(false); input.current?.blur(); onPick(d); };
+  const pick = (d: Drink) => {
+    setQ('');
+    setOpen(false);
+    input.current?.blur();
+    onPick(d);
+  };
 
   return (
-    <div className={`g-search${className ? ' ' + className : ''}`} style={style} data-wt={className ? undefined : 'search'} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
+    <div
+      className={`g-search${className ? ' ' + className : ''}`}
+      style={style}
+      data-wt={className ? undefined : 'search'}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
       <input
         ref={input}
         type="text"
@@ -36,13 +57,27 @@ export const SearchBox = forwardRef<SearchHandle, { onPick: (d: Drink) => void; 
         autoComplete="off"
         spellCheck={false}
         value={q}
-        onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setOpen(true);
+        }}
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') { e.preventDefault(); setI((n) => Math.min(n + 1, list.length - 1)); }
-          else if (e.key === 'ArrowUp') { e.preventDefault(); setI((n) => Math.max(n - 1, 0)); }
-          else if (e.key === 'Enter' && results.length) { e.preventDefault(); pick(results[i] ?? results[0]); }
-          else if (e.key === 'Escape') { e.stopPropagation(); setQ(''); setOpen(false); input.current?.blur(); }
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setI((n) => Math.min(n + 1, list.length - 1));
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setI((n) => Math.max(n - 1, 0));
+          } else if (e.key === 'Enter' && results.length) {
+            e.preventDefault();
+            pick(results[i] ?? results[0]);
+          } else if (e.key === 'Escape') {
+            e.stopPropagation();
+            setQ('');
+            setOpen(false);
+            input.current?.blur();
+          }
         }}
       />
       {open && q ? (

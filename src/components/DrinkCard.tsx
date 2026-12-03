@@ -40,8 +40,12 @@ export function DrinkCard({ drink, x }: Props) {
 
   return (
     <div className="card" aria-hidden="true">
-      <span className="card-name" style={{ left: nameX, top: nameY + 62 + TIP_INK_TOP - PILL_GAP }}>{drink.name}</span>
-      <p className="card-tip" style={{ left: tipLeft, top: nameY + 62, width: tipW }}>{drink.tip}</p>
+      <span className="card-name" style={{ left: nameX, top: nameY + 62 + TIP_INK_TOP - PILL_GAP }}>
+        {drink.name}
+      </span>
+      <p className="card-tip" style={{ left: tipLeft, top: nameY + 62, width: tipW }}>
+        {drink.tip}
+      </p>
       <svg className="card-lines" width="1280" height="832" viewBox="0 0 1280 832">
         {placed.map((p, i) => {
           const edge = p.side === 'left' ? x - v.w / 2 - 36 : x + v.w / 2 + 36;
