@@ -1,10 +1,3 @@
-@font-face {
-  font-family: 'Excon';
-  src: url('../fonts/Excon-Variable.ttf') format('truetype');
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 :root {
   --beige: #f4f0e4;
   --offwhite: #f7f5f1;

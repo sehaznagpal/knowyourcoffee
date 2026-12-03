@@ -5,6 +5,5 @@ node_modules
 art
 reference
 public
-fonts
 package-lock.json
 src/art/character/v2shapes.ts

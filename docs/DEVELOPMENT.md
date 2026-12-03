@@ -2,6 +2,8 @@
 
 A static, client-rendered app: Vite, React and TypeScript, with plain CSS. There is no back end.
 
+The Excon font is loaded from the Fontshare API (see `index.html`), so it needs a network connection. Its licence does not allow the font file to be committed here.
+
 ## Commands
 
 ```bash
